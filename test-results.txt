@@ -1,0 +1,62 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0
+rootdir: /Users/andrewkattenstroth/playwright-qa-course/acloe
+configfile: pytest.ini
+testpaths: tests
+plugins: base-url-2.1.0, playwright-0.7.1
+collected 3 items
+
+tests/test_checkout_release.py .FF                                       [100%]
+
+=================================== FAILURES ===================================
+_______________ test_declined_payment_must_not_create_paid_order _______________
+
+page = <Page url='http://127.0.0.1:61681/shop-demo.html'>
+serve_site = 'http://127.0.0.1:61681'
+
+    def test_declined_payment_must_not_create_paid_order(page: Page, serve_site: str):
+        """A simulated bank decline (phone ending in 0) must not be recorded as paid."""
+        open_checkout(page, serve_site)
+        page.get_by_role("button", name="Add to cart").nth(0).click()
+        page.locator("#name").fill("Sam Customer")
+        page.locator("#phone").fill("07700900120")
+        page.locator("#pay").click()
+>       expect(page.locator("#confirm")).not_to_contain_text("status: paid")
+E       AssertionError: Locator expected not to contain text 'status: paid'
+E       Actual value: Thank you, Sam Customer!Order #1001 · status: paid1 × Gift hamperTotal: GBP 110.00 
+E       Call log:
+E         - Expect "to_contain_text" with timeout 5000ms
+E         - waiting for locator("#confirm")
+E           14 × locator resolved to <div id="confirm">…</div>
+E              - unexpected value "Thank you, Sam Customer!Order #1001 · status: paid1 × Gift hamperTotal: GBP 110.00"
+
+tests/test_checkout_release.py:72: AssertionError
+______________ test_only_one_promo_code_can_be_applied_per_order _______________
+
+page = <Page url='http://127.0.0.1:61681/shop-demo.html'>
+serve_site = 'http://127.0.0.1:61681'
+
+    def test_only_one_promo_code_can_be_applied_per_order(page: Page, serve_site: str):
+        """The specification allows one promo code per order, not stacked codes."""
+        open_checkout(page, serve_site)
+        page.get_by_role("button", name="Add to cart").nth(0).click()  # £90
+        page.get_by_role("button", name="Add to cart").nth(3).click()  # £120; subtotal £210
+        page.locator("#promo").fill("WELCOME10")
+        page.locator("#apply").click()
+        first_discount = page.locator("#summary tr").nth(1).inner_text()
+        page.locator("#promo").fill("THISTLE20")
+        page.locator("#apply").click()
+>       expect(page.locator("#promoMsg")).to_contain_text("Only one")
+E       AssertionError: Locator expected to contain text 'Only one'
+E       Actual value: Code applied: THISTLE20 
+E       Call log:
+E         - Expect "to_contain_text" with timeout 5000ms
+E         - waiting for locator("#promoMsg")
+E           14 × locator resolved to <div id="promoMsg">…</div>
+E              - unexpected value "Code applied: THISTLE20"
+
+tests/test_checkout_release.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_checkout_release.py::test_declined_payment_must_not_create_paid_order
+FAILED tests/test_checkout_release.py::test_only_one_promo_code_can_be_applied_per_order
+========================= 2 failed, 1 passed in 11.47s =========================
