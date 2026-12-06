@@ -75,13 +75,18 @@ Saved execution output: [`test-results.txt`](test-results.txt)
 
 ## Technical Skills Demonstrated
 
-- **Python:** Writing and structuring automated test code.
-- **Playwright:** Browser automation, page interaction, locators, and assertions.
-- **Pytest:** Test execution, fixtures, test discovery, and result reporting.
-- **Exploratory testing:** Investigating customer-reported issues and validating application behaviour.
-- **Defect management:** Writing reproducible bug reports with severity, urgency, evidence, and recommendations.
-- **Release testing:** Assessing checkout risks and defining release criteria.
-- **Git and GitHub:** Version control, commits, repository management, and publishing project work.
+
+- **Python:** Writing structured automated tests using functions, modules, classes, and standard-library utilities.
+- **Playwright:** Browser automation using the synchronous API, Chromium, page navigation, form interaction, and browser contexts.
+- **Locators:** Using accessible role-based locators, CSS selectors, and element selection with `.nth()`.
+- **Assertions:** Validating page content, order totals, confirmation messages, payment status, and error notifications using Playwright's `expect()` API.
+- **Pytest:** Organising test cases, using reusable fixtures, session-scoped setup, test discovery, and automated execution.
+- **Test Environment Management:** Running a local HTTP server, configuring browser execution, and managing browser setup and teardown.
+- **Browser Storage Validation:** Inspecting `localStorage` to verify saved orders and payment integrity.
+- **Exploratory Testing:** Investigating customer-reported issues, reproducing defects, and verifying application behaviour.
+- **Defect Reporting:** Documenting reproducible steps, expected and actual results, severity, urgency, evidence, and recommendations.
+- **Regression Testing:** Automating successful checkout, declined payment, and promotional-code validation scenarios.
+- **Git and GitHub:** Managing source control, commits, repository updates, and publishing QA portfolio work.
 
 ## Project Structure
 
