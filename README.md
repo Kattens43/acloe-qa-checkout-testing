@@ -27,6 +27,17 @@ The objective was to identify risks that could affect customers, payment integri
 
 The results above reflect the recorded test execution; they are not a claim that the application has been fixed.
 
+## Project Screenshots
+
+### Desktop Checkout
+![Desktop checkout](screenshots/checkout-desktop.png)
+
+### Mobile Checkout — 375 × 667
+![Mobile checkout](screenshots/checkout-mobile.png)
+
+### Automated Test Results
+![Pytest execution results](screenshots/pytest-results.png)
+
 ## Defects Investigated
 
 | Ticket | Defect | Severity | Investigation result |
