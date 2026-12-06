@@ -1,32 +1,65 @@
-# T-108 — HTML injection through customer name field
+# T-108 — HTML Injection Through Customer Name Field
 
-**Status:** Confirmed  
-**Severity:** High  
-**Urgency:** High  
+**Status:** Confirmed
+**Severity:** High
+**Urgency:** High
 **Category:** Security / Input Handling
+**Environment:** Fern & Thistle checkout demo, Chrome browser
 
-### Description
-The checkout confirmation interprets HTML markup entered in the customer name field instead of displaying the input as plain text.
+## Description
 
-### Steps to reproduce
+The checkout confirmation interprets HTML markup entered into the customer name field instead of displaying the supplied input as plain text.
+
+This indicates that customer-supplied data is being rendered as HTML without appropriate escaping or sanitisation.
+
+## Preconditions
+
+- The checkout page is open.
+- At least one product has been added to the cart.
+
+## Steps to Reproduce
+
 1. Open the checkout page.
 2. Add a product to the cart.
-3. Enter `<b>QA Test</b>` in the customer name field.
+3. Enter the following value in the customer name field:
+
+   `<b>QA Test</b>`
+
 4. Complete the other required checkout fields.
-5. Click Pay now.
+5. Click **Pay now**.
 6. Inspect the order confirmation.
 
-### Expected result
-The confirmation should display the customer input literally as `<b>QA Test</b>`, without interpreting it as HTML.
+## Expected Result
 
-### Actual result
-The confirmation displays QA Test in bold, showing that the HTML markup was interpreted.
+The confirmation should display the customer input literally as:
 
-### Evidence
-The application rendered the supplied `<b>` element in the order confirmation.
+`<b>QA Test</b>`
 
-### Recommendation
-Escape or safely render all customer-supplied input as text. Avoid inserting untrusted input directly into `innerHTML`. Use safe DOM text APIs such as `textContent` where appropriate.
+The browser should not interpret the supplied markup as an HTML element.
 
-### Security note
-This test confirms HTML injection. Further security assessment would be required to establish whether script execution is possible.
+## Actual Result
+
+The confirmation displays **QA Test** in bold.
+
+The supplied HTML markup is interpreted and rendered by the browser rather than displayed as plain text.
+
+## Evidence
+
+The application rendered the customer-supplied `<b>` element in the order confirmation, confirming that HTML injection is possible through the customer name field.
+
+## Business and Security Impact
+
+Untrusted customer input being interpreted as HTML creates a potential security risk. Depending on how the application handles other HTML elements and attributes, this behaviour could expose users to further injection vulnerabilities.
+
+It may also allow misleading content to appear in order confirmations.
+
+## Recommendation
+
+- Escape or safely render all customer-supplied input as text.
+- Avoid inserting untrusted input directly into `innerHTML`.
+- Use safe DOM APIs such as `textContent` when displaying customer-provided text.
+- Review other areas where customer-supplied data is rendered.
+
+## Security Note
+
+This test confirms HTML injection through the customer name field. JavaScript execution and full cross-site scripting (XSS) have not been established and would require separate, controlled security testing.

@@ -1,28 +1,67 @@
-# T-105 — Declined payment is recorded as paid
+# T-105 — Declined Payment Incorrectly Recorded as Paid
 
 **Status:** Confirmed
 **Severity:** Critical
 **Urgency:** Immediate
+**Component:** Checkout / Payment Processing
+**Environment:** Fern & Thistle local demo application, Chrome browser
 
-## Steps to reproduce
-1. Add products totalling at least £50.
-2. Enter a name and a valid mobile number ending in `0` (the demo's decline trigger).
-3. Click **Pay now**.
-4. Observe the confirmation immediately and the toast after about 1.2 seconds.
+## Description
 
-### Expected result
-A declined payment must not create a paid order or show a paid confirmation. The customer should receive a clear decline message and a safe retry path.
+When a customer attempts to pay using a mobile number ending in `0` (the demo's payment-decline trigger), the application records the order as paid before the simulated payment response is evaluated.
 
-### Actual result
-The order is stored with `status: 'paid'` and the confirmation says paid before the delayed callback checks the phone suffix and displays the decline message.
+This results in conflicting payment information: the customer receives a payment-declined message, while the order is stored with a paid status.
 
-### Evidence
-Browser testing with a phone number ending in 0 produced the message "Payment declined. Please try again."
+## Preconditions
 
-However, the order was still saved in localStorage with status: "paid".
+- The checkout application is running.
+- The cart contains products totalling at least £50.
+- A valid customer name and mobile number are available.
 
-The order record contained order number 1001 and a total of GBP 110.00.
+## Steps to Reproduce
 
-### Recommendation
-Do not create or mark an order as paid until successful payment confirmation is received. Handle declined payments without recording them as paid orders.
+1. Open the checkout application.
+2. Add products to the cart with a total of at least £50.
+3. Enter a customer name.
+4. Enter a valid mobile number ending in `0`.
+5. Click **Pay now**.
+6. Observe the checkout confirmation and subsequent payment message.
+7. Inspect the saved order in browser localStorage.
 
+## Expected Result
+
+- The application should wait for the payment result before marking an order as paid.
+- A declined payment must not create a paid order.
+- The customer should receive a clear decline message and a safe retry option.
+
+## Actual Result
+
+- The order is saved immediately with `status: 'paid'`.
+- The confirmation initially indicates successful payment.
+- Approximately 1.2 seconds later, the application displays: "Payment declined. Please try again."
+- The saved order remains marked as paid despite the declined payment.
+
+## Evidence
+
+Browser testing using a mobile number ending in `0` reproduced the issue.
+
+The saved localStorage order contained:
+
+- Order number: `1001`
+- Total: `£110.00`
+- Status: `paid`
+
+The browser displayed the payment-declined message even though the saved order retained its paid status.
+
+## Business Impact
+
+- Orders may be incorrectly represented as successfully paid.
+- Customers and support staff may receive contradictory payment information.
+- Order fulfilment and financial reconciliation may be affected.
+- The defect creates a significant risk to payment integrity and customer trust.
+
+## Recommendation
+
+Separate order creation from payment confirmation. Only transition an order to a paid state after receiving a successful payment result.
+
+For declined payments, retain an appropriate failed or pending state, display a clear message, and provide a safe retry mechanism. Avoid creating duplicate orders during retries.
